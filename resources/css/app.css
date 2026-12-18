@@ -1,0 +1,42 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+:root {
+    --coffee-bg: #FAF6F1;
+    --coffee-surface: #FFFFFF;
+    --coffee-surface-muted: #F3ECE3;
+    --coffee-ink: #1E1714;
+    --coffee-muted: #6B5D54;
+    --coffee-accent: #8B4A2B;
+    --coffee-accent-hover: #6F391F;
+    --coffee-gold: #C68B3C;
+    --coffee-border: rgba(30, 23, 20, 0.12);
+    --coffee-danger: #B42318;
+    --coffee-success: #1E6F4E;
+    --coffee-warning: #B45309;
+}
+
+body {
+    background-color: var(--coffee-bg);
+    color: var(--coffee-ink);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.btn-coffee {
+    background-color: var(--coffee-accent);
+    border-color: var(--coffee-accent);
+    color: #fff;
+}
+
+.btn-coffee:hover,
+.btn-coffee:focus {
+    background-color: var(--coffee-accent-hover);
+    border-color: var(--coffee-accent-hover);
+    color: #fff;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+}
