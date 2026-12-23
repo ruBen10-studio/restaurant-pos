@@ -1,59 +1,60 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Roast & Bean — QR Coffee Shop Ordering & Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel 12 web-based QR Coffee Shop Ordering and Management System featuring an account-free mobile-first customer ordering interface and a role-protected Admin, Kitchen Display (KDS), Recipe Inventory, and Reporting dashboard.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Customer QR Ordering (No Login Required):**
+  - General shop QR and table-specific QR codes (`/qr/{token}`).
+  - Mobile-first menu with category pills, search, local product photography, and allergen indicators.
+  - Drink customization modal (size, temperature, sugar level, milk substitutions, add-ons, removable ingredients) with cross-contact allergy warnings.
+  - Server-authoritative pricing, idempotent checkout, atomic ingredient stock reservation, and cryptographic token-based order tracking (`/order/{tracking_token}`).
+- **Admin & Staff Management (`/admin`):**
+  - Role-based access control (`admin`, `manager`, `barista`) with permission middleware and activity logging.
+  - Real-database Dashboard distinguishing unpaid order value from collected revenue (`₱0.00`).
+  - Live-polling Order Management with optional sound alerts and `58mm` / `80mm` thermal receipt printing (`PAYMENT STATUS: UNPAID`).
+  - Tablet-friendly Kitchen Display System (KDS).
+  - Product, Category, Size Variant, Modifier Pricing, and Local SVG QR Table Management.
+  - Recipe-based Ingredient & Inventory tracking (`received`, `reserved`, `consumed`, `released`, `adjustment`, `spoilage`, `wastage`).
+  - Daily, Weekly, Monthly, and Custom Date Range Reports with printable layout and formula-safe CSV export.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Local Installation (XAMPP / Laragon on Windows)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. **Prerequisites:** PHP 8.2+ (with `zip`, `pdo_mysql`/`pdo_sqlite`, `mbstring`, `openssl`), Composer, Node.js 20+ & npm, and MySQL/MariaDB (or SQLite for quick local runs).
+2. **Install dependencies:**
+   ```bash
+   composer install
+   npm install
+   npm run build
+   ```
+3. **Environment configuration:**
+   - Copy `.env.example` to `.env`: `cp .env.example .env`
+   - Generate app key: `php artisan key:generate`
+   - Link public storage: `php artisan storage:link`
+   - Never commit `.env` to GitHub.
+4. **Database setup & seeding:**
+   ```bash
+   php artisan migrate --seed
+   ```
+   This seeds 4 categories, 28 sample coffee/pastry/add-on products (with local SVG visuals in `storage/app/public/products/`), 23 ingredients, 153 size-aware recipes, 7 QR tables, and default staff accounts.
 
-## Learning Laravel
+## Default Seeded Staff Accounts (Local Dev Only)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **Admin:** `admin@roastandbean.local` / `Admin@12345!`
+- **Barista:** `barista@roastandbean.local` / `Barista@12345!`
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+> **Important:** Change or remove these seeded credentials before deploying to any public or production environment.
 
-## Laravel Sponsors
+## Running Automated Tests
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+php artisan test
+```
 
-### Premium Partners
+## Security & Cloud Deployment Checklist
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Set `APP_ENV=production` and `APP_DEBUG=false` in the hosting environment's secret manager (never commit `.env`).
+- Enforce HTTPS (`APP_URL=https://...`, `SESSION_SECURE_COOKIE=true`).
+- Point the web server document root strictly to Laravel's `public/` directory (never expose `.env`, `vendor/`, `storage/`, or `.git/`).
+- Ensure `storage/` and `bootstrap/cache/` are writable by the web server user.
+- Run `composer audit` and `npm audit` before each release.

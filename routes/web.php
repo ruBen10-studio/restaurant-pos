@@ -1,9 +1,19 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\IngredientController as AdminIngredientController;
+use App\Http\Controllers\Admin\InventoryController as AdminInventoryController;
 use App\Http\Controllers\Admin\KdsController;
+use App\Http\Controllers\Admin\ModifierController as AdminModifierController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\RecipeController as AdminRecipeController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\TableController as AdminTableController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\MenuController;
@@ -67,15 +77,70 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->middleware('permission:kds.view')
             ->name('kds.index');
 
-        // Placeholders for Stages 5–7 (implemented next)
-        Route::view('/products', 'admin.dashboard')->middleware('permission:products.manage')->name('products.index');
-        Route::view('/categories', 'admin.dashboard')->middleware('permission:categories.manage')->name('categories.index');
-        Route::view('/ingredients', 'admin.dashboard')->middleware('permission:ingredients.manage')->name('ingredients.index');
-        Route::view('/recipes', 'admin.dashboard')->middleware('permission:recipes.manage')->name('recipes.index');
-        Route::view('/inventory', 'admin.dashboard')->middleware('permission:inventory.manage')->name('inventory.index');
-        Route::view('/tables', 'admin.dashboard')->middleware('permission:tables.manage')->name('tables.index');
-        Route::view('/reports', 'admin.dashboard')->middleware('permission:reports.view')->name('reports.index');
-        Route::view('/settings', 'admin.dashboard')->middleware('permission:settings.manage')->name('settings.index');
-        Route::view('/users', 'admin.dashboard')->middleware('permission:users.manage')->name('users.index');
+        // Stage 5: Products, Categories, Customizations, Tables & QR Codes
+        Route::middleware('permission:products.manage')->group(function () {
+            Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+            Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
+            Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+            Route::get('/products/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
+            Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
+            Route::patch('/products/{product}/sold-out', [AdminProductController::class, 'toggleSoldOut'])->name('products.sold-out');
+            Route::patch('/products/{product}/archive', [AdminProductController::class, 'toggleArchive'])->name('products.archive');
+
+            Route::get('/modifiers', [AdminModifierController::class, 'index'])->name('modifiers.index');
+            Route::post('/modifiers/{group}/options', [AdminModifierController::class, 'storeOption'])->name('modifiers.options.store');
+            Route::put('/modifiers/options/{option}', [AdminModifierController::class, 'updateOption'])->name('modifiers.options.update');
+        });
+
+        Route::middleware('permission:categories.manage')->group(function () {
+            Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+            Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+            Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+            Route::patch('/categories/{category}/toggle', [AdminCategoryController::class, 'toggle'])->name('categories.toggle');
+        });
+
+        Route::middleware('permission:tables.manage')->group(function () {
+            Route::get('/tables', [AdminTableController::class, 'index'])->name('tables.index');
+            Route::post('/tables', [AdminTableController::class, 'store'])->name('tables.store');
+            Route::put('/tables/{table}', [AdminTableController::class, 'update'])->name('tables.update');
+            Route::patch('/tables/{table}/regenerate-qr', [AdminTableController::class, 'regenerateQr'])->name('tables.qr.regenerate');
+            Route::get('/tables/{table}/qr/download', [AdminTableController::class, 'downloadQr'])->name('tables.qr.download');
+            Route::get('/tables/{table}/qr/print', [AdminTableController::class, 'printQr'])->name('tables.qr.print');
+        });
+
+        // Stage 6: Ingredients, Recipes & Inventory
+        Route::middleware('permission:ingredients.manage')->group(function () {
+            Route::get('/ingredients', [AdminIngredientController::class, 'index'])->name('ingredients.index');
+            Route::post('/ingredients', [AdminIngredientController::class, 'store'])->name('ingredients.store');
+            Route::put('/ingredients/{ingredient}', [AdminIngredientController::class, 'update'])->name('ingredients.update');
+        });
+
+        Route::middleware('permission:recipes.manage')->group(function () {
+            Route::get('/recipes', [AdminRecipeController::class, 'index'])->name('recipes.index');
+            Route::post('/recipes', [AdminRecipeController::class, 'store'])->name('recipes.store');
+            Route::delete('/recipes/{recipe}', [AdminRecipeController::class, 'destroy'])->name('recipes.destroy');
+        });
+
+        Route::middleware('permission:inventory.manage')->group(function () {
+            Route::get('/inventory', [AdminInventoryController::class, 'index'])->name('inventory.index');
+            Route::post('/inventory/adjust', [AdminInventoryController::class, 'adjust'])->name('inventory.adjust');
+        });
+
+        // Stage 7: Reports, Settings & User Management
+        Route::middleware('permission:reports.view')->group(function () {
+            Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+            Route::get('/reports/export', [AdminReportController::class, 'exportCsv'])->name('reports.export');
+        });
+
+        Route::middleware('permission:settings.manage')->group(function () {
+            Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
+            Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+        });
+
+        Route::middleware('permission:users.manage')->group(function () {
+            Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+            Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+            Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+        });
     });
 });
