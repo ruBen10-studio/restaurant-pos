@@ -53,7 +53,7 @@
                 @if($u && $u->hasPermission($item['perm']))
                     <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}"
                        class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs($item['route'] . '*') ? 'active' : '' }}">
-                        <i class="bi {{ $item['icon'] }}"></i>
+                        <i class="bi {{ $item['icon'] }}" aria-hidden="true"></i>
                         <span>{{ $item['label'] }}</span>
                     </a>
                 @endif
