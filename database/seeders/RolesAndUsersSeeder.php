@@ -68,21 +68,30 @@ class RolesAndUsersSeeder extends Seeder
             $permissionMap['kds.view'],
         ]);
 
+        if (app()->isProduction()) {
+            return;
+        }
+
+        $adminEmail = env('SEED_ADMIN_EMAIL', 'admin@roastandbean.local');
+        $adminPassword = env('SEED_ADMIN_PASSWORD', 'Admin@12345!');
+        $baristaEmail = env('SEED_BARISTA_EMAIL', 'barista@roastandbean.local');
+        $baristaPassword = env('SEED_BARISTA_PASSWORD', 'Barista@12345!');
+
         User::firstOrCreate(
-            ['email' => 'admin@roastandbean.local'],
+            ['email' => $adminEmail],
             [
                 'name' => 'Shop Admin',
-                'password' => Hash::make('Admin@12345!'),
+                'password' => Hash::make($adminPassword),
                 'role_id' => $adminRole->id,
                 'is_active' => true,
             ]
         );
 
         User::firstOrCreate(
-            ['email' => 'barista@roastandbean.local'],
+            ['email' => $baristaEmail],
             [
                 'name' => 'Lead Barista',
-                'password' => Hash::make('Barista@12345!'),
+                'password' => Hash::make($baristaPassword),
                 'role_id' => $baristaRole->id,
                 'is_active' => true,
             ]

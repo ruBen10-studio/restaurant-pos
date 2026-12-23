@@ -38,12 +38,21 @@ A Laravel 12 web-based QR Coffee Shop Ordering and Management System featuring a
    ```
    This seeds 4 categories, 28 sample coffee/pastry/add-on products (with local SVG visuals in `storage/app/public/products/`), 23 ingredients, 153 size-aware recipes, 7 QR tables, and default staff accounts.
 
-## Default Seeded Staff Accounts (Local Dev Only)
+## Creating an Admin Account
 
-- **Admin:** `admin@roastandbean.local` / `Admin@12345!`
-- **Barista:** `barista@roastandbean.local` / `Barista@12345!`
+For security, no default passwords are documented in this repository.
 
-> **Important:** Change or remove these seeded credentials before deploying to any public or production environment.
+- **Local Development:** Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in your local `.env` before running `php artisan migrate --seed`, or create a staff user via `php artisan tinker`:
+  ```php
+  App\Models\User::create([
+      'name' => 'Shop Admin',
+      'email' => 'admin@example.com',
+      'password' => Illuminate\Support\Facades\Hash::make('your-strong-password'),
+      'role_id' => App\Models\Role::where('slug', 'admin')->first()->id,
+      'is_active' => true,
+  ]);
+  ```
+- **Production:** Never run development seeders with default credentials in production. Create your admin account directly via `tinker` or the User Management screen after initial setup.
 
 ## Running Automated Tests
 
