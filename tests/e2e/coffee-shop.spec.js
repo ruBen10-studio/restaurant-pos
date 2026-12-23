@@ -52,12 +52,12 @@ test.describe('QR Coffee Shop End-to-End Flow', () => {
 
         // Orders page
         await page.getByRole('link', { name: 'Orders', exact: true }).click();
-        await expect(page.getByText('ALLERGY WARNING: Severe Dairy Allergy')).toBeVisible();
+        await expect(page.getByText('ALLERGY WARNING: Severe Dairy Allergy').first()).toBeVisible();
 
         // KDS page
         await page.getByRole('link', { name: 'Kitchen Display' }).click();
         await expect(page.getByRole('heading', { name: 'Kitchen Display System (KDS)' })).toBeVisible();
-        await page.getByRole('button', { name: 'Preparing' }).first().click();
+        await page.locator('button[value="preparing"]:not([disabled])').first().click();
         await page.waitForLoadState('networkidle');
 
         // Thermal Receipt page
